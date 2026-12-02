@@ -1,6 +1,6 @@
 # Capability: cli-wizard-tools
 
-Baseline: jasonacox/tinytuya v1.20.0 @ 8512d836 (2026-07-06). | Pass 3 (scenario-ification) applied 2026-11-09
+Baseline: jasonacox/tinytuya v1.21.2 @ e5ca5a7d (2026-11-29). | Pass 3 (scenario-ification) applied 2026-11-09
 
 ## Summary
 

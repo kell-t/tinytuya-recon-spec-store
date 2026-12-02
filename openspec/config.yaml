@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Private working-model specs of jasonacox/tinytuya (MIT) reconstructed from
   code+history. NEVER committed upstream (repo has no openspec/ folder).
-  PIN: tag v1.20.0 @ commit 8512d8364a9d0e351bbec2597bafa17595545b13 (annotated tag object 8cd2e73; published 2026-07-06).
+  PIN: tag v1.21.2 @ commit e5ca5a7de5270d259efff03d20cfebcc32d132ac (annotated tag object 48a12eca; published 2026-11-29).
   Validation and drift checks start at this pin until the pin moves.
   License firewall: content never crosses repo boundaries without the owner's
   explicit per-instance approval (container WORKFLOW.md #4).

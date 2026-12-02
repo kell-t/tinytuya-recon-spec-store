@@ -1,6 +1,6 @@
 # Capability: monitor
 
-Baseline: jasonacox/tinytuya v1.20.0 @ 8512d836 (2026-07-06). | Pass 3 (scenario-ification) applied 2026-11-09
+Baseline: jasonacox/tinytuya v1.21.2 @ e5ca5a7d (2026-11-29). | Pass 3 (scenario-ification) applied 2026-11-09
 
 ## Summary
 The monitor attaches to live device traffic and reports status changes in real time. Two shapes exist: the experimental `Monitor` class (`tinytuya/core/Monitor.py`, #713) — a single-thread, multi-device reactor over `selectors` with callbacks, thread-safe command dispatch, per-device heartbeats and optional auto-reconnect — and the classic single-device monitor loop (persistent socket + status/heartbeat/receive cycle) exposed as the CLI `monitor` command and examples. Frame parsing and payload decryption are delegated to the protocol-crypto layer (`parse_header`/`unpack_message` and `device._decode_payload`); Monitor keeps its own buffered prefix-scanning wrapper, a documented duplication of `XenonDevice._receive()`.

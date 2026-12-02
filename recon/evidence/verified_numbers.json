@@ -1,0 +1,16 @@
+{
+  "247": {"kind": "issue", "state": "closed", "title": "Tuya Protocol 3.5 - Globe lightbulb - Unexpected payload in scan & cannot connect", "checked_via": "GET /repos/jasonacox/tinytuya/issues/247", "note": "cited in commit-subject provenance (discovery legacy wrappers)"},
+  "466": {"kind": "pull", "state": "closed", "title": "Misc 2024-02-22", "checked_via": "GET /repos/jasonacox/tinytuya/issues/466", "note": "cited in device-types Contrib import pattern"},
+  "507": {"kind": "issue", "state": "closed", "title": "Cannot connect to Smart Switch", "checked_via": "GET /repos/jasonacox/tinytuya/issues/507", "note": "cited in commit-subject provenance (set_version float)"},
+  "617": {"kind": "pull", "state": "closed", "title": "Rewrite BulbDevice and rework set_multiple_values(), again", "checked_via": "GET /repos/jasonacox/tinytuya/issues/617", "note": "cited in device-types bulb detection/colour semantics"},
+  "620": {"kind": "pull", "state": "closed", "title": "Fix BulbDevice for non-bulb devices", "checked_via": "GET /repos/jasonacox/tinytuya/issues/620", "note": "cited in device-types"},
+  "625": {"kind": "pull", "state": "closed", "title": "Add Singapore datacenter, update BulbDevice for non-bulb devices again", "checked_via": "GET /repos/jasonacox/tinytuya/issues/625", "note": "cited in cli-wizard-tools wizard + device-types"},
+  "653": {"kind": "issue", "state": "closed", "title": "Cover Controls freezing up", "checked_via": "GET /repos/jasonacox/tinytuya/issues/653", "note": "cited as issue credit in device-types cover lexicons"},
+  "671": {"kind": "issue", "state": "closed", "title": "Fix: Scanner classifies device as v.3.4 when unable to confirm", "checked_via": "GET /repos/jasonacox/tinytuya/issues/671", "note": "cited in commit-subject provenance (discovery probe-and-classify)"},
+  "686": {"kind": "pull", "state": "closed", "title": "Revert deprecated Contrib/__init__.py", "checked_via": "GET /repos/jasonacox/tinytuya/issues/686", "note": "cited in device-types Contrib import pattern"},
+  "711": {"kind": "pull", "state": "closed", "title": "Add FloorFanDevice support for Comfort Zone floor standing tower fan", "checked_via": "GET /repos/jasonacox/tinytuya/issues/711", "note": "cited in device-types Contrib contract"},
+  "713": {"kind": "issue", "state": "closed", "title": "set_brightness_percentage() - not working properly", "checked_via": "GET /repos/jasonacox/tinytuya/issues/713", "note": "cited in monitor experimental Monitor code-follow-up token"},
+  "714": {"kind": "pull", "state": "closed", "title": "fix: call detect_bulb() in *_percentage() methods before reading value", "checked_via": "GET /repos/jasonacox/tinytuya/issues/714", "note": "cited in device-types lazy bulb configuration"},
+  "748": {"kind": "pull", "state": "closed", "title": "ci: require Python 3.10+, add Python 3.15", "checked_via": "GET /repos/jasonacox/tinytuya/issues/748", "note": "merged v1.21.0; python_requires>=3.10 (cited in packaging-surface re-pin rewrite 2026-12-02)"},
+  "762": {"kind": "pull", "state": "closed", "title": "build: declare the license as an SPDX expression (PEP 639)", "checked_via": "GET /repos/jasonacox/tinytuya/issues/762", "note": "merged v1.21.0; license_expression=MIT (cited in packaging-surface re-pin rewrite 2026-12-02)"}
+}

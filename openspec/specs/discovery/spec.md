@@ -1,6 +1,6 @@
 # Capability: discovery
 
-Baseline: jasonacox/tinytuya v1.20.0 @ 8512d836 (2026-07-06). | Pass 3 (scenario-ification) applied 2026-11-09
+Baseline: jasonacox/tinytuya v1.21.2 @ e5ca5a7d (2026-11-29). | Pass 3 (scenario-ification) applied 2026-11-09
 
 ## Purpose
 Discovery finds Tuya devices on the LAN by listening for their UDP broadcasts on ports 6666 (3.1 plaintext), 6667 (3.2+ AES-ECB and some 3.5 GCM) and 7000 (app/solicited 3.5), and by optionally "force-scanning" TCP 6668 across IP ranges to brute-force version and local key from `devices.json`. It lives in `tinytuya/scanner.py` (single-threaded `select()` loop plus per-device state machines), with broadcast decryption in `tinytuya/core/udp_helper.py` and port/timing constants in `tinytuya/core/const.py`. Scan results are reported to stdout, returned as a dictionary, and persisted to `snapshot.json`; `tools/broadcast-relay.py` extends the broadcast mechanism across broadcast-blocking networks.
@@ -21,7 +21,7 @@ Discovery finds Tuya devices on the LAN by listening for their UDP broadcasts on
 The scanner SHALL listen for device broadcasts on UDP 6666 (3.1, plaintext), 6667 (3.2+ encrypted) and 7000 (app/solicited) with `SO_BROADCAST` and best-effort `SO_REUSEPORT`, so multiple concurrent scans/listeners can coexist where the OS supports it.
 **Status**: VERIFIED
 **Evidence**: commits [4df14afeeead] Add UDP 7000 broadcast, [b64fb93e6948] Allow multiple concurrent scans under some operation systems; doc: DESIGN.md:100-102 (§ Discovery), README.md:714
-**Anchor**: `tinytuya/scanner.py:1195-1226` (three bound listeners), `tinytuya/core/const.py:7-9` (UDPPORT/UDPPORTS/UDPPORTAPP)
+**Anchor**: `tinytuya/scanner.py:1389-1418` (three bound listeners), `tinytuya/core/const.py:7-9` (UDPPORT/UDPPORTS/UDPPORTAPP)
 
 #### Scenario: Broadcast listeners identify announcing devices
 - **WHEN** `tinytuya.scan()` listens on the local network (UDP 6666, 6667 and 7000) for device broadcasts
