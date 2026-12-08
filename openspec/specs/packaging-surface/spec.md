@@ -258,6 +258,17 @@ Packaging metadata SHALL gate installs on a minimum Python version: `setup.py` d
 - **THEN** that configuration is unsupported: v1.13.0 officially removes Python 2.7 support
 - Source: [relnote v1.13.0] "Officially removes Python 2.7 support."
 
+#### Scenario: Pip on older Pythons keeps installing v1.20.0
+- **WHEN** pip resolves TinyTuya on a Python older than 3.10
+- **THEN** the declared floor keeps pip installing v1.20.0
+- Source: [relnote v1.21.0] "`setup.py` declares `python_requires=\">=3.10\"`, so pip on older Pythons keeps installing v1.20.0."
+
+#### Scenario: SPDX license expression and setuptools floor
+- **WHEN** the distribution metadata is built
+- **THEN** the license is declared as an SPDX expression (PEP 639), which removes the setuptools deprecation warning
+- **AND** building from source needs setuptools 77 or newer, fetched automatically by pip
+- Source: [relnote v1.21.0] "the license is declared as an SPDX expression (PEP 639), which removes the setuptools deprecation warning. Building from source now needs setuptools 77 or newer (pip fetches it automatically)."
+
 
 ## Known gaps / open questions
 - **Crypto priority mismatch (setup vs runtime).** `setup.py:21-26` probes `cryptography → pycryptodome → pyaes → pycrypto`, while `tinytuya/core/crypto_helper.py:9` prefers `pyca/cryptography → PyCryptodomex → PyCrypto → pyaes` — the pyaes/pycrypto positions are swapped, and setup probes the `pycryptodome` distribution (imports as `Crypto`) whereas runtime names the branch `PyCryptodomex` (`Cryptodome` namespace). Both work (the PyCrypto branch re-labels v3+ as PyCryptodome at `tinytuya/core/crypto_helper.py:29`), but install-time preference and run-time preference are not the same policy.

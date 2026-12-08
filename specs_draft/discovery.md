@@ -84,6 +84,18 @@ Discovery SHALL transparently decrypt broadcast payloads in all three wire forma
 - Source: doc: README.md § Scan Tool "The tinytuya.deviceScan() function returns all found devices and their stats (via dictionary result)"
 - Source: doc: API.md § Module-Level Functions "for ip, info in devices.items(): print(ip, info.get('gwId'), info.get('version'))"
 
+#### Scenario: Silent configured devices surface as Configured IP results
+- **WHEN** a scan polls configured devices and a `devices.json` device wasn't heard over UDP
+- **THEN** the scanner polls it once at its saved IP so silent devices appear as *Configured IP* results
+- Source: [relnote v1.21.0] "scan`, `devices` and `wizard` now also poll each `devices.json` device that wasn't heard over UDP, once, at its saved IP, so silent devices (some v3.5 meters, or devices across a VLAN) appear as *Configured IP* results"
+
+#### Scenario: Unanswered configured polls cost three seconds and are reported
+- **WHEN** a polled configured device does not answer
+- **THEN** the scan adds about 3 seconds and lists it in the scan summary
+- **AND** polling configured devices can be skipped (command-line skip flag, or by not opting in with `poll_configured=True` in library calls)
+- Source: [relnote v1.21.0] "devices that don't answer add about 3 seconds and are listed in the scan summary (skip with `-no-poll-configured`)"
+- Source: [relnote v1.21.0] "Library calls opt in with `poll_configured=True`."
+
 ### Requirement: Targeted scans stop early and suppress snapshot writes
 When callers specify `wantips`, `wantids` or `maxdevices`, the scan SHALL end as soon as all targets are found, report any targets never found, and SHALL NOT write the `snapshot.json` file (the scan was targeted, not a full inventory).
 - Status: VERIFIED
@@ -117,6 +129,22 @@ For force-scanned devices of unknown version, the scanner SHALL send an unencryp
 - Status: VERIFIED
 - Evidence: commits [d72f3085c5ea] Enhance device version detection for v3.4 and v3.5 in ForceScannedDevice class #671, [e9fd881cff54] Add force-scanning v3.5 devices to scanner, [7259b8dec70a] Rename scanner variable try_v35 to try_v35_with_v34, [5e066415e651] Scanner fix for v3.1 devices
 - Anchor: `tinytuya/scanner.py:606-624` (DP_QUERY/CONTROL_NEW probe), `tinytuya/scanner.py:662-684` (6699-vs-55AA prefix discrimination), `tinytuya/scanner.py:729-768` (FSCAN step machine; 3.1 vs 3.3 classification), `tinytuya/scanner.py:487-513` (device22 retry, then 3.4/3.5 negotiation)
+
+#### Scenario: v3.4 reply identified by checking the session nonce
+- **WHEN** force-scan negotiates with a device believed to be v3.4
+- **THEN** the scanner identifies it as v3.4 by checking the v3.4 reply against the session nonce, even when the key is right
+- Source: [relnote v1.21.1] "force-scan's v3.5 hello replaced the nonce the v3.4 reply is checked against, so a v3.4 device was never identified, even with the right key"
+
+#### Scenario: v3.5 hello skipped on a backend without AES-GCM
+- **WHEN** force-scan reaches v3.4 key negotiation with the pyaes backend (no AES-GCM)
+- **THEN** the scanner skips the 3.5 hello there instead of crashing with `NotImplementedError`
+- Source: [relnote v1.21.1] "With the pyaes backend (no AES-GCM), force-scan crashed with `NotImplementedError` when it reached v3.4 key negotiation; it now skips the 3.5 hello there."
+
+#### Scenario: Failed key cooled down at an IP for an hour
+- **WHEN** a local-key attempt fails at an IP during force-scan
+- **THEN** that key is not tried at that IP again for an hour within the process, and the device can show `Skipped` for up to an hour
+- **AND** the key saved with that IP is tried first
+- Source: [relnote v1.21.1] "A key that failed at an IP is not tried there again for an hour (within one process), so such a device can show `Skipped` for up to an hour. The key saved with that IP is tried first."
 
 ### Requirement: Local-key brute forcing from devices.json
 Force scan SHALL attempt to match each found device's local key by trying keys from `devices.json` (decrypting captured payloads for 3.1/3.3, running session negotiation for 3.4/3.5), marking matched keys used, falling back to passive listening when the list is exhausted, and reporting "No matching key found" on failure.
@@ -162,6 +190,13 @@ Snapshot-based reporting SHALL keep registered devices that are not currently re
 - **THEN** it lists registered but offline devices
 - Source: [relnote v1.6.1] "List registered but offline devices via"
 
+#### Scenario: Saved IP taken over by another device is named
+- **WHEN** a registered device isn't found but another device now answers at its saved IP
+- **THEN** the device listing and the Wizard say `No Response - saved IP now used by <other device>` instead of a bare `No Response`
+- **AND** sub-devices are skipped, since they share their gateway's IP
+- Source: [relnote v1.21.1] "the device listing from `python -m tinytuya devices` and the Wizard now says `No Response - saved IP now used by <other device>` instead of a bare `No Response`"
+- Source: [relnote v1.21.1] "Sub-devices are skipped (they share their gateway's IP)."
+
 ### Requirement: Legacy scan() / deviceScan() wrappers with maxretry→scantime mapping
 The public `tinytuya.scan()` and `tinytuya.deviceScan()` SHALL remain available and map the legacy `maxretry` argument onto the scanner's `scantime` (seconds), defaulting to `SCANTIME` (18) when unset.
 - Status: VERIFIED
@@ -206,5 +241,5 @@ A companion tool SHALL listen on UDP 6666/6667/7000, track app clients that anno
 ## Scenario-ification notes
 - REQ "Targeted scans stop early and suppress snapshot writes": no doc-grounded trigger; kept as invariant. (wantips/wantids/maxdevices early-end, not-found report and snapshot-write suppression appear only in commit subject a6bdef71517a and code — no Tier A/B/C text describes the trigger or outcome.)
 - REQ "Force-scan fallback for targeted devices missed by broadcast": no doc-grounded trigger; kept as invariant. (Automatic force-scan of exactly the IPs missed by broadcast is code/commit-only [d3be0ac645fc]; no release-note or doc text states the fallback.)
-- REQ "Protocol-version detection via probe-and-classify state machine": no doc-grounded trigger; kept as invariant. (Probe-and-classify semantics — plaintext⇒3.1, encrypted⇒3.3, drops⇒3.4/3.5, device22 retry — exist only in `tinytuya/scanner.py`; relnotes mention v3.4/v3.5 detection fixes without a documented WHEN/THEN.)
+- REQ "Protocol-version detection via probe-and-classify state machine": no doc-grounded trigger; kept as invariant. (Probe-and-classify semantics — plaintext⇒3.1, encrypted⇒3.3, drops⇒3.4/3.5, device22 retry — exist only in `tinytuya/scanner.py`; relnotes mention v3.4/v3.5 detection fixes without a documented WHEN/THEN.) *(CLOSED at the v1.21.2 grounding wave, 2026-12-08: the v1.21.1 force-scan relnote states the surviving detection mechanics — v3.4 reply checked against the nonce, v3.5-hello skip on non-GCM backends, failed-key hour cooldown — three Tier-A scenarios added. The earlier prose-classification steps remain without relnote text but the requirement is no longer scenario-less.)*
 - REQ "broadcast-relay for broadcast-blocking networks": no doc-grounded trigger; kept as invariant. (Only existence bullet in relnote v1.17.0 "new broadcast relay"; `tools_README.md` at the pin documents only pcap_parse — app-client tracking and aging-out are undocumented.)

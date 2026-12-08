@@ -101,6 +101,12 @@ The client SHALL obtain an OAuth token from `token?grant_type=1`, return an `ERR
 - **THEN** the retry preserves the query string of the original request
 - Source: [relnote v1.20.0] "Cloud token-refresh retry preserves the query string"
 
+#### Scenario: Retry after token refresh signs the un-encoded query
+- **WHEN** a request is retried after a token refresh
+- **THEN** the retry is signed over the un-encoded query
+- **AND** retried calls with a comma in a query value (such as `getdevicelog()` event types) no longer fail with a bad signature
+- Source: [relnote v1.21.0] "a request retried after a token refresh is now signed over the un-encoded query, so retried calls with a comma in a query value (such as `getdevicelog()` event types) no longer fail with a bad signature."
+
 ### Requirement: Generic raw-endpoint request escape hatch
 `cloudrequest(url, action=None, post=None, query=None)` SHALL sign and send any absolute API path (no version prefix inserted), defaulting the action to GET unless POST data is supplied, so callers can reach endpoints with no dedicated method.
 - Status: VERIFIED
@@ -200,6 +206,11 @@ The client SHALL provide `getstatus`, `getfunctions` and `getproperties` against
 - **AND** paging stops after `max_fetches` — stop after this many API calls (default 50)
 - Source: [relnote v1.10.0] "Updated getdevicelog() to handle fetching more when "has_next" is True"
 - Source: doc: API.md § getdevicelog "Stop after this many API calls (default 50)"
+
+#### Scenario: Requested size above one page keeps paging
+- **WHEN** `getdevicelog(size=...)` requests more rows than one 100-row page
+- **THEN** it keeps paging until it has the requested number of rows, instead of stopping after one page
+- Source: [relnote v1.21.0] "`getdevicelog(size=...)` above 100 now keeps paging until it has the requested number of rows, instead of stopping after one 100-row page."
 
 ### Requirement: Errors returned as dicts with cloud error codes
 Cloud methods SHALL return the shared error dict `{"Error": <text>, "Err": <code>, "Payload": <detail>}` instead of raising for operational failures, using the cloud code range 909 `ERR_CLOUDKEY` (missing/invalid credentials or unparseable response), 911 `ERR_CLOUDTOKEN` (token fetch failure), 912 `ERR_PARAMS` (missing device id/commands) and 913 `ERR_CLOUD` (unsuccessful cloud response), and SHALL return the recorded error when a method requiring a token is called with none.
