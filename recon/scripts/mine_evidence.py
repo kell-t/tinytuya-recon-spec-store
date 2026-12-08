@@ -21,7 +21,10 @@ cfg = common.load_config()
 EV, REPO = common.EV, common.REPO
 os.makedirs(EV, exist_ok=True)
 
-out = subprocess.run(["git", "-C", REPO, "log", "--no-merges",
+# Rev-pin at the store pin: the adopted non-bare cache keeps a vestigial
+# root checkout (HEAD can lag the pin); mining must log at cfg["pin_sha"],
+# never at the cache HEAD (kit owed fix, DroidDeck NEXT-PASS 6).
+out = subprocess.run(["git", "-C", REPO, "log", cfg["pin_sha"], "--no-merges",
                       "--format=%H|%ad|%s", "--date=short"],
                      capture_output=True, text=True, check=True).stdout
 conv = re.compile(r"^(feat|fix|refactor|perf|docs|test|chore|ci|revert"

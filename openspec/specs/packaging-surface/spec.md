@@ -1,6 +1,6 @@
 # Capability: packaging-surface
 
-Baseline: jasonacox/tinytuya v1.20.0 @ 8512d8364a9d0e351bbec2597bafa17595545b13 (2026-07-06). | Pass 3 (scenario-ification) applied 2026-11-09
+Baseline: jasonacox/tinytuya v1.21.2 @ e5ca5a7de5270d259efff03d20cfebcc32d132ac (2026-11-29). | Pass 3 (scenario-ification) applied 2026-11-09
 
 ## Purpose
 
@@ -247,16 +247,27 @@ The library SHALL provide one public loader, `load_devicefile(fname=None)` defau
 - Source: test: tests.py::TestLoadDeviceFile::test_non_list_non_dict
 
 
-### Requirement: No declared interpreter floor despite Python-3-only support
-Packaging metadata SHALL gate installs on a minimum Python version — as of this pin it does not: neither `setup.py` nor `pyproject.toml` sets `python_requires` — while official Python 2.7 support was removed in v1.13.0 and dormant Python-2 compatibility shims (`from __future__` imports, `IS_PY2` branches, `raw_input` aliasing) remain in `tinytuya/core/core.py`/`tinytuya/core/crypto_helper.py`; classifiers declare "Programming Language :: Python :: 3" only.
+### Requirement: Declared interpreter floor Python >=3.10 with dormant Python-2 shims
+Packaging metadata SHALL gate installs on a minimum Python version: `setup.py` declares `python_requires=">=3.10"` (v1.21.0) and classifiers enumerate 3.10+; the license is declared as the PEP 639 SPDX expression `license_expression="MIT"`. Official Python 2.7 support was removed in v1.13.0, yet dormant Python-2 compatibility shims (`from __future__` imports, `IS_PY2` branches, `raw_input` aliasing) remain in `tinytuya/core/core.py`/`tinytuya/core/crypto_helper.py`.
 **Status**: VERIFIED
-**Evidence**: doc: RELEASE.md:233 (v1.13.0 notes: "Officially removes Python 2.7 support."); commit `b044a775492a` "Remove Python 2.7 support", commit `5591ec72fdc7` "Remove python 2.7 in doc", commit `bf24e363e0da` "Remove Python 3.6 build test as it's not available on 22.04"
-**Anchor**: absence in `setup.py:39-56` and `pyproject.toml:1-2`; shims at `tinytuya/core/core.py:79`, `:94-97`, `:112`; `tinytuya/core/crypto_helper.py:4`
+**Evidence**: [PR #748](https://github.com/jasonacox/tinytuya/pull/748) "ci: require Python 3.10+, add Python 3.15" (v1.21.0); [PR #762](https://github.com/jasonacox/tinytuya/pull/762) "build: declare the license as an SPDX expression (PEP 639)" (v1.21.0); doc: RELEASE.md § v1.21.0 Python support and packaging; doc: RELEASE.md:233 (v1.13.0 notes: "Officially removes Python 2.7 support.")
+**Anchor**: `setup.py:48` (python_requires), `setup.py:44` (license_expression); shims at `tinytuya/core/core.py:79`, `:95`, `:112`; `tinytuya/core/crypto_helper.py:4`
 
 #### Scenario: Python 2.7 is no longer supported
 - **WHEN** a user runs TinyTuya on Python 2.7
 - **THEN** that configuration is unsupported: v1.13.0 officially removes Python 2.7 support
 - Source: [relnote v1.13.0] "Officially removes Python 2.7 support."
+
+#### Scenario: Pip on older Pythons keeps installing v1.20.0
+- **WHEN** pip resolves TinyTuya on a Python older than 3.10
+- **THEN** the declared floor keeps pip installing v1.20.0
+- Source: [relnote v1.21.0] "`setup.py` declares `python_requires=\">=3.10\"`, so pip on older Pythons keeps installing v1.20.0."
+
+#### Scenario: SPDX license expression and setuptools floor
+- **WHEN** the distribution metadata is built
+- **THEN** the license is declared as an SPDX expression (PEP 639), which removes the setuptools deprecation warning
+- **AND** building from source needs setuptools 77 or newer, fetched automatically by pip
+- Source: [relnote v1.21.0] "the license is declared as an SPDX expression (PEP 639), which removes the setuptools deprecation warning. Building from source now needs setuptools 77 or newer (pip fetches it automatically)."
 
 
 ## Known gaps / open questions
@@ -264,7 +275,7 @@ Packaging metadata SHALL gate installs on a minimum Python version — as of thi
 - **pyproject.toml is build-backend config only.** `pyproject.toml:1-2` contains just `[build-system] requires`; all distribution metadata still lives in legacy `setup.py`. No `[project]` table, no `requires-python`, no optional-dependency groups — the README's documented `--no-deps` workflow (README.md:59) has no metadata equivalent (e.g. extras).
 - **colorama is runtime-optional but install-required.** `tinytuya/core/core.py:83-89` degrades gracefully without colorama (v1.17.3, commit `78505b78c164`; RELEASE.md:105), yet `setup.py:17` keeps it in `INSTALL_REQUIRES` and `pyproject.toml:2` in build requires — mildly at odds with README.md:55 framing it as optional.
 - **Deprecated import mechanics still shipped.** `setup.py:2-8` falls back to deprecated `pkg_resources.get_distribution` when `importlib.metadata` is unavailable; `tinytuya/core/core.py` is a shadow module re-exported wholesale (`tinytuya/core/__init__.py:16`), so `crypto_helper`/colorama machinery is imported through two paths — the exact mechanics of a future core.py removal are unspecified anywhere in docs.
-- **No declared Python floor.** Support policy ("Python 3", README install flow, CI matrix per commits `bf24e363e0da`/`192ffdcf6e86`) is nowhere encoded in metadata (`python_requires` absent); the concrete supported-version list is unknown at pin.
+- **No declared Python floor.** Support policy ("Python 3", README install flow, CI matrix per commits `bf24e363e0da`/`192ffdcf6e86`) is nowhere encoded in metadata (`python_requires` absent); the concrete supported-version list is unknown at pin. *(RESOLVED at v1.21.0 re-pin: `python_requires=">=3.10"` + per-version classifiers, [PR #748]; bullet kept append-only as history of the v1.20.0 state.)*
 - **Error-code numbers are an undocumented-by-API contract.** `API.md` describes the `{'Error','Err'}` dict shape, but the numeric range 900–914 has no "stability" statement; adding codes is silently breaking-adjacent for code that string-matches `Err`. Not resolved by any doc found in `recon/evidence/docs/`.
 - **Entry-point-by-side-effect fragility.** The console script works only because importing `tinytuya.__main__` executes the CLI at module level (`tinytuya/__main__.py:30-33` argparse build runs on import); any future move of dispatch into a function without updating `setup.py:50` would ship a no-op `tinytuya` command. No test asserting console-script behavior was located in `recon/evidence/tests_inventory.txt`.
 - **`netifaces` policy drift.** Commented out in `setup.py:18` and `requirements.txt`, yet README.md and scanner docs mention it as needed on multi-interface machines; whether it is a soft extra or a manual step is not formalized.

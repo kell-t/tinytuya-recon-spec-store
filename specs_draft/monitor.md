@@ -1,6 +1,6 @@
 # Capability: monitor
 
-Baseline: jasonacox/tinytuya v1.20.0 @ 8512d836 (2026-07-06). | Pass 3 (scenario-ification) applied 2026-11-09
+Baseline: jasonacox/tinytuya v1.21.2 @ e5ca5a7d (2026-11-29). | Pass 3 (scenario-ification) applied 2026-11-09
 
 ## Summary
 The monitor attaches to live device traffic and reports status changes in real time. Two shapes exist: the experimental `Monitor` class (`tinytuya/core/Monitor.py`, #713) — a single-thread, multi-device reactor over `selectors` with callbacks, thread-safe command dispatch, per-device heartbeats and optional auto-reconnect — and the classic single-device monitor loop (persistent socket + status/heartbeat/receive cycle) exposed as the CLI `monitor` command and examples. Frame parsing and payload decryption are delegated to the protocol-crypto layer (`parse_header`/`unpack_message` and `device._decode_payload`); Monitor keeps its own buffered prefix-scanning wrapper, a documented duplication of `XenonDevice._receive()`.
@@ -236,5 +236,5 @@ The `tinytuya monitor` command SHALL connect with a persistent socket, print ini
 - `__del__`-based cleanup (`tinytuya/core/Monitor.py:900-916`) is best-effort and interpreter-shutdown-order dependent; explicit `stop()` is the contract, doc silence noted.
 
 ## Scenario-ification notes
-- REQ "Experimental status with self-contained framing": no doc-grounded trigger; kept as invariant. (Experimental status and the `_receive()` framing duplication are documented in README, DESIGN.md and the v1.19.0 release note as standing properties and refactoring plans, not as any WHEN -> outcome behavior.)
+- REQ "Experimental status with self-contained framing": no doc-grounded trigger; kept as invariant. (Experimental status and the `_receive()` framing duplication are documented in README, DESIGN.md and the v1.19.0 release note as standing properties and refactoring plans, not as any WHEN -> outcome behavior.) *(PERMANENT debt declared at the v1.21.2 grounding wave, 2026-12-08: the v1.21.0–v1.21.2 relnotes were re-read for this requirement and contain no trigger/outcome text; per NEXT-PASS 2 the monitor debt will not be pursued further.)*
 - REQ "Buffered frame reassembly with prefix resynchronization": partial — scenario covers prefix scanning/header parsing (DESIGN.md); the discard-leading-garbage and resynchronize/drop-buffer outcomes are code-only, found in no Tier A/B/C text.

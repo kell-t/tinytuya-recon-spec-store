@@ -1,1 +1,2 @@
-PIN: master-line tag v1.20.0 @ commit 8512d8364a9d0e351bbec2597bafa17595545b13 (annotated tag obj 8cd2e73) (published 2026-07-06); repo default branch: master
+PIN: master-line tag v1.21.2 @ commit e5ca5a7de5270d259efff03d20cfebcc32d132ac (annotated tag obj 48a12eca) (published 2026-11-29); repo default branch: master
+PREV_PIN: v1.20.0 @ 8512d8364a9d0e351bbec2597bafa17595545b13 (published 2026-07-06); evidence corpus stays mined at the v1.20.0 window until re-mine (NEXT-PASS).

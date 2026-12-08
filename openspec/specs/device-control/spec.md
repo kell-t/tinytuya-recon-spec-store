@@ -1,6 +1,6 @@
 # Capability: device-control
 
-Baseline: jasonacox/tinytuya v1.20.0 @ 8512d836 (2026-07-06). | Pass 3 (scenario-ification) applied 2026-11-09
+Baseline: jasonacox/tinytuya v1.21.2 @ e5ca5a7d (2026-11-29). | Pass 3 (scenario-ification) applied 2026-11-09
 
 ## Purpose
 Local TCP control of Tuya devices: construction and address/version selection, socket connect/retry policy, synchronous and non-blocking status/set round-trips, error-dict return conventions, device22 command quirks, and status caching. Lives in `tinytuya/core/XenonDevice.py` (base class + module-level discovery helpers), `tinytuya/core/Device.py` (control wrappers), `tinytuya/core/error_helper.py` (error codes) and `tinytuya/core/udp_helper.py` (discovery-broadcast decryption feeding the auto-IP path). Wire framing and crypto are owned by the protocol-crypto capability and are referenced, not duplicated, here.
@@ -236,7 +236,7 @@ While connected persistently, every decoded response SHALL be merged into last-s
 - Source: test: tests.py::TestXenonDevice::test_set_timer_picks_numeric_max_dp
 
 ### Requirement: set_multiple_values adapts to multi-DP-incapable devices
-`set_multiple_values(data)` SHALL send all pairs in one CONTROL when allowed, SHALL chunk into per-DP `set_value` calls when `len(data) > max_simultaneous_dps > 0`, and on a failed multi-DP send SHALL retry the first DP alone — if that succeeds it SHALL latch `max_simultaneous_dps = 1` and set the rest one by one.
+`set_multiple_values(data)` SHALL send all pairs in one CONTROL when allowed, SHALL chunk into per-DP `set_value` calls when `len(data) > max_simultaneous_dps > 0`, and on a failed multi-DP send SHALL retry the first DP alone — if that succeeds it SHALL latch `max_simultaneous_dps = 1` and set the rest one by one. A `send_retry_limit` of 0 (`set_sendRetryLimit()`/ctor option, v1.21.0) sends each payload exactly once and skips this one-DP fallback; the default preserves the above behavior.
 **Status**: VERIFIED
 **Evidence**: doc: API.md § set_multiple_values; [commit 0b5682c6040c] — modify set_multiple_values() to detect devices that cannot set multiple; [commit b5e93d3c2c40] — documentation for set_multiple_values()
 **Anchor**: `tinytuya/core/Device.py:99-153` (def set_multiple_values; chunking :123-131, capability probe + latch :141-152); `tinytuya/core/XenonDevice.py:243,293` (`max_simultaneous_dps`)

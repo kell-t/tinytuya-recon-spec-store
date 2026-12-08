@@ -2,8 +2,7 @@
 
 [![License](https://img.shields.io/github/license/jasonacox/tinytuya)](https://img.shields.io/github/license/jasonacox/tinytuya)
 [![PyPI version](https://badge.fury.io/py/tinytuya.svg)](https://badge.fury.io/py/tinytuya)
-[![Build Test](https://github.com/jasonacox/tinytuya/actions/workflows/test.yml/badge.svg)](https://github.com/jasonacox/tinytuya/actions/workflows/test.yml)
-[![Contrib Test](https://github.com/jasonacox/tinytuya/actions/workflows/contrib.yml/badge.svg)](https://github.com/jasonacox/tinytuya/actions/workflows/contrib.yml)
+[![CI](https://github.com/jasonacox/tinytuya/actions/workflows/ci.yml/badge.svg)](https://github.com/jasonacox/tinytuya/actions/workflows/ci.yml)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/tinytuya)](https://img.shields.io/pypi/pyversions/tinytuya)
 [![PyPI Downloads](https://static.pepy.tech/badge/tinytuya/month)](https://static.pepy.tech/badge/tinytuya/month)
 
@@ -99,7 +98,11 @@ TinyTuya has a built-in setup Wizard that uses the Tuya IoT Cloud Platform to ge
         - Click "Service API" tab
         - Click "**Go to Authorize**" button
         - Select the API Groups from the dropdown and click `Subscribe` ([screenshot](https://user-images.githubusercontent.com/38729644/128742724-9ed42673-7765-4e21-94c8-76022de8937a.png))
-    * **RENEWAL:** The subscription to the `IoT Core` service expires after some time. By default, when you subscribe to it for the first time, it will last for one month. Once expired, the setup wizard won't be able to communicate with the Tuya account anymore, so it needs to be renewed. As of November 12th 2024, it can be renewed for a duration of 1, 3 or 6 months by simply filling in a form with some basic information (e.g. purpose of the project, type of developer).
+    * **RENEWAL:** The `IoT Core` subscription is a free trial that expires after one month. Once expired, the Setup Wizard won't be able to communicate with your Tuya account anymore, so it needs to be renewed to fetch *Local_Keys* for new devices:
+      1. Sign into [iot.tuya.com](https://iot.tuya.com/) with the credentials you used to create your Tuya project.
+      2. Click **Cloud** in the left pane, then **Project Management** ([screenshot](https://github.com/user-attachments/assets/7f868f62-794d-473e-9ddb-4f3a2b32dc74)).
+      3. Click **Upgrade IoT Core Plan**, choose **Trial edition** ($0.00) and click **Buy Now** ([screenshot](https://github.com/user-attachments/assets/01fb97c9-8240-4090-8272-9cf966e373ce)).
+      4. Tuya may warn that you cannot select the trial edition again. Dismiss the warning and look for the **IoT Core** button labelled **Extend trial period**. Tap it and fill in the short questionnaire (duration of 1, 3 or 6 months, purpose of the project, type of developer, etc.). After several minutes, refresh the page - the trial extension is usually approved by then.
 
 4. WIZARD - Run Setup Wizard:
     * From your Linux/Mac/Win PC run the TinyTuya Setup **Wizard** to fetch the *Local_Keys* for all of your registered devices:
@@ -196,6 +199,7 @@ TinyTuya Base Functions
     set_socketPersistent(False/True)              # False [default] or True
     set_socketNODELAY(False/True)                 # False or True [default]
     set_socketRetryLimit(integer)                 # retry count limit [default 5]
+    set_sendRetryLimit(integer)                  # payload resend limit after timeout [default: follows socketRetryLimit]
     set_socketRetryDelay(integer)                 # retry delay [default 5]
     set_socketTimeout(timeout)                    # set connection timeout in seconds [default 5]
     set_dpsUsed(dps_to_request)                   # add data points (DPS) to request
@@ -603,7 +607,7 @@ tinytuya <command> [-debug] [-nocolor] [-h] [-yes] [-no-poll] [-device-file FILE
   help           Show detailed help and usage examples.
 
   Wizard
-      tinytuya wizard [-h] [-debug] [-force [0.0.0.0/24 ...]] [-no-broadcasts] [-nocolor] [-yes] [-no-poll]
+      tinytuya wizard [-h] [-debug] [-force [0.0.0.0/24 ...]] [-no-broadcasts] [-nocolor] [-yes] [-no-poll] [-no-poll-configured]
                 [-device-file FILE] [-raw-response-file FILE] [-snapshot-file FILE] [-credentials-file FILE]
                 [-key KEY] [-secret SECRET] [-region {cn,eu,eu-w,in,sg,us,us-e}] [-device DEVICE [DEVICE ...]]
                 [-dry-run] [max_time]
@@ -616,6 +620,7 @@ tinytuya <command> [-debug] [-nocolor] [-h] [-yes] [-no-poll] [-device-file FILE
         -h, -help            Show usage help for command.
         -yes, -y             Answer "yes" to all questions
         -no-poll, -no        Answer "no" to "Poll?" (overrides -yes)
+        -no-poll-configured  Don't poll devices.json IPs that were not heard by broadcast (scan, devices, wizard)
         -device-file FILE    JSON file to load devices from [Default: devices.json]
         -snapshot-file FILE  JSON file to load/save snapshot from/to [Default: snapshot.json]
         -force [0.0.0.0/24 ...], -f [0.0.0.0/24 ...]
@@ -633,11 +638,11 @@ tinytuya <command> [-debug] [-nocolor] [-h] [-yes] [-no-poll] [-device-file FILE
 
   Scan
       tinytuya scan [-h] [-debug] [-force [0.0.0.0/24 ...]] [-no-broadcasts] [-nocolor] [-yes] 
-                [-device-file FILE] [-snapshot-file FILE] [max_time]
+                [-no-poll-configured] [-device-file FILE] [-snapshot-file FILE] [max_time]
 
   Devices
       tinytuya devices [-h] [-debug] [-force [0.0.0.0/24 ...]] [-no-broadcasts] [-nocolor] [-yes] 
-                [-no-poll] [-device-file FILE] [-snapshot-file FILE] [max_time]
+                [-no-poll] [-no-poll-configured] [-device-file FILE] [-snapshot-file FILE] [max_time]
 
   Snapshot
       tinytuya snapshot [-h] [-debug] [-nocolor] [-yes] [-no-poll] [-device-file FILE] [-snapshot-file FILE]
@@ -711,12 +716,22 @@ tinytuya <command> [-debug] [-nocolor] [-h] [-yes] [-no-poll] [-device-file FILE
 ```
 
 ### Scan Tool 
-The function `tinytuya.scan()` will listen to your local network (UDP 6666, 6667 and 7000) and identify Tuya devices broadcasting their Address, Device ID, Product ID and Version and will print that and their stats to stdout.  This can help you get a list of compatible devices on your network. The `tinytuya.deviceScan()` function returns all found devices and their stats (via dictionary result).
+The function `tinytuya.scan()` listens on your local network (UDP 6666, 6667 and 7000), identifies Tuya devices broadcasting their Address, Device ID, Product ID and Version, and prints them and their status to stdout. The `tinytuya.deviceScan()` function returns the devices it finds and their status as a dictionary.
+
+Some devices never broadcast (seen on some v3.5 meters), and broadcasts don't cross VLANs or reach Docker containers without host networking. To find those, the `scan`, `devices` and `wizard` commands also poll each `devices.json` device that wasn't heard, once, at its saved IP. Those devices show up as `[Configured IP]`, and the summary lists any that didn't answer. Devices that don't answer add about 3 seconds to the scan; add `-no-poll-configured` to skip this. In Python it's off by default; pass `poll_configured=True` to turn it on:
+
+```python
+scan(maxretry=None, color=True, forcescan=False, poll_configured=False)
+deviceScan(verbose=False, maxretry=None, color=True, poll=True, forcescan=False, byID=False, poll_configured=False)
+```
 
 You can run the scanner from the command line using these interactive commands:
   ```bash
   # Listen for Tuya Devices and match to devices.json if available
   python -m tinytuya scan
+
+  # Broadcast only: don't poll devices.json IPs that were not heard
+  python -m tinytuya scan -no-poll-configured
 
   # The above creates a snapshot.json file with IP addresses for devices
   # You can use this command to get a rapid poll of status of all devices
@@ -774,6 +789,20 @@ By default, the scan functions will listen for about 18 seconds to find new devi
   a.set_dpsUsed({"1": None})  # This needs to be a datapoint available on the device
   data =  a.status()
   print(data)
+  ```
+* **Debugging several devices at once:** log lines from device methods are prefixed with the device ID (e.g. `[0123456789abcdef] sending payload`) and each record carries a `device_id` attribute. Logger names are unchanged (`tinytuya.core.XenonDevice`, `tinytuya.core.Device`, ...). `device_id` is only present on records emitted by device methods, so a shared formatter using `%(device_id)s` must add a filter that supplies a default first. Attach the filter to the *handler* (not the `tinytuya` logger): filters on a logger do not run for records propagated up from child loggers like `tinytuya.core.XenonDevice`, so some records would still fail to format:
+  ```python
+  import logging
+  class DeviceIdFilter(logging.Filter):
+      def filter(self, record):
+          if not hasattr(record, 'device_id'):
+              record.device_id = '-'
+          return True
+  handler = logging.StreamHandler()
+  handler.setFormatter(logging.Formatter('%(device_id)s %(message)s'))
+  handler.addFilter(DeviceIdFilter())
+  logging.getLogger('tinytuya').addHandler(handler)
+  logging.getLogger('tinytuya').setLevel(logging.DEBUG)
   ```
 * Windows 10 Users - TinyTuya `wizard` and `scan` interactive tools use ANSI color. This will work correctly in PowerShell but will show cryptic escape codes when run in Windows `CMD`.  You can fix this by using the `-nocolor` option on tinytuya, or by changing the Windows `CMD` console registry to process ANSI escape codes by doing something like this:
   ```
